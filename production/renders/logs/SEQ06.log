@@ -1,0 +1,9 @@
+SEQ06 frame 0/768 (0s)
+SEQ06 frame 120/768 (41s)
+SEQ06 frame 240/768 (87s)
+SEQ06 frame 360/768 (133s)
+SEQ06 frame 480/768 (182s)
+SEQ06 frame 600/768 (232s)
+[full-moon-slash] fitted circle: 960.6309997690306 -794.970248941965 1497.2569082170628
+SEQ06 frame 720/768 (284s)
+SEQ06 DONE frames=768 in 303s -> /app/production/renders/sequences/SEQ06_video.mp4
