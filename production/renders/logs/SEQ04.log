@@ -1,0 +1,13 @@
+[cityfire] registration one-window-lit: dx=0.01 dy=17.75
+[cityfire] registration flames-climb-the-pagoda: dx=0.11 dy=16.46
+[cityfire] registration burning-from-within: dx=-0.32 dy=12.40
+[cityfire] registration columns-of-smoke: dx=0.66 dy=-0.29
+[cityfire] registration the-city-consumed: dx=0.81 dy=9.01
+SEQ04 frame 0/792 (1s)
+SEQ04 frame 120/792 (31s)
+SEQ04 frame 240/792 (68s)
+SEQ04 frame 360/792 (108s)
+SEQ04 frame 480/792 (151s)
+SEQ04 frame 600/792 (201s)
+SEQ04 frame 720/792 (249s)
+SEQ04 DONE frames=792 in 277s -> /app/production/renders/sequences/SEQ04_video.mp4
