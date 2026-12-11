@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Assemble frame 35 into the numbered 01–06 city-fire progression.
+"""Assemble frame 35 and the numbered 01–08 city-fire progression.
 
-Output is a 17-second 2.7:1 H.264 video. The first five seconds retain the
-frame-35 motion pass. It then fades to black and dissolves through images 01–06
-in numeric order. Existing painted flames receive a restrained flicker/glow;
-no new scene artwork is substituted for the numbered source images.
+The 25-second H.264 video retains the five-second frame-35 motion pass, then
+shows original artworks 01–06 in order, followed by the supplied 07 and 08
+scenes. The final two scenes locally animate the girl's ponytail, a banner, and
+smoke clouds; no replacement artwork is generated.
 """
 from __future__ import annotations
 
@@ -25,6 +25,12 @@ TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 from animate_frame35 import write_animation  # noqa: E402
+from animate_final_scenes import (  # noqa: E402
+    SCENE_FILES,
+    SCENE_SECONDS,
+    animate_scene,
+    build_scene,
+)
 
 OUT = ROOT / "animation.mp4"
 FPS = 24
@@ -33,6 +39,7 @@ INTRO_SECONDS = 5.0
 FADE_FRAMES = 12  # half a second: intro dims out, first city image dims in
 CITY_HOLD_FRAMES = 36  # 1.5 seconds at 24 fps for each numbered painting
 DISSOLVE_FRAMES = 12  # half a second between consecutive city images
+FINAL_SCENE_FRAMES = int(FPS * SCENE_SECONDS)
 CITY_FILES = [
     "01-moon-over-the-sleeping-city.avif",
     "02-one-window-lit.avif",
@@ -58,8 +65,8 @@ def smoothstep(value: float) -> float:
     return value * value * (3.0 - 2.0 * value)
 
 
-def fit_intro_to_widescreen(frame_rgb: np.ndarray) -> np.ndarray:
-    """Keep the complete 16:9 frame centered and use its blurred colors at sides."""
+def make_widescreen_side_fill(frame_rgb: np.ndarray) -> np.ndarray:
+    """Prepare a subdued, blurred crop for the sides of a full 16:9 artwork."""
     in_h, in_w = frame_rgb.shape[:2]
     cover_scale = max(WIDTH / in_w, HEIGHT / in_h)
     cover_w, cover_h = round(in_w * cover_scale), round(in_h * cover_scale)
@@ -68,8 +75,16 @@ def fit_intro_to_widescreen(frame_rgb: np.ndarray) -> np.ndarray:
     top = (cover_h - HEIGHT) // 2
     background = cover[top:top + HEIGHT, left:left + WIDTH]
     background = cv2.GaussianBlur(background, (0, 0), sigmaX=36, sigmaY=36)
-    background = np.clip(background.astype(np.float32) * 0.34, 0, 255).astype(np.uint8)
+    return np.clip(background.astype(np.float32) * 0.34, 0, 255).astype(np.uint8)
 
+
+def fit_intro_to_widescreen(
+    frame_rgb: np.ndarray,
+    side_fill: np.ndarray | None = None,
+) -> np.ndarray:
+    """Keep the complete 16:9 frame centered over a blurred-color side fill."""
+    in_h, in_w = frame_rgb.shape[:2]
+    background = make_widescreen_side_fill(frame_rgb) if side_fill is None else side_fill.copy()
     fg_h = HEIGHT
     fg_w = round(in_w * fg_h / in_h)
     foreground = cv2.resize(frame_rgb, (fg_w, fg_h), interpolation=cv2.INTER_AREA)
@@ -153,7 +168,7 @@ def write_bgr(pipe, frame_rgb: np.ndarray) -> None:
 
 def assemble(output: Path = OUT) -> None:
     cv2.setNumThreads(2)
-    for filename in CITY_FILES:
+    for filename in (*CITY_FILES, *SCENE_FILES):
         if not (ROOT / filename).is_file():
             raise FileNotFoundError(ROOT / filename)
 
@@ -228,6 +243,20 @@ def assemble(output: Path = OUT) -> None:
                 total_frames += 1
                 global_time = total_frames / FPS
             print(f"City-fire artwork {city_index + 1:02d}/06")
+
+        # Continue with the user's exact 07 and 08 paintings. Image 07 follows
+        # 06 immediately; image 08 is an intentional hard cut, as requested.
+        # Preserve each full 16:9 composition in the 2.67:1 video canvas by
+        # centering it over the same blurred-color side fill used for frame 35.
+        for scene_index, filename in enumerate(SCENE_FILES, start=7):
+            scene = build_scene(ROOT / filename)
+            side_fill = make_widescreen_side_fill(scene.base)
+            for frame_index in range(FINAL_SCENE_FRAMES):
+                source_frame = animate_scene(scene, frame_index / FPS)
+                frame = fit_intro_to_widescreen(source_frame, side_fill)
+                write_bgr(encoder.stdin, frame)
+                total_frames += 1
+            print(f"Final animated artwork {scene_index:02d}/08 ({filename})")
 
         encoder.stdin.close()
     except BaseException:
