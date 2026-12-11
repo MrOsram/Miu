@@ -1,8 +1,0 @@
-SEQ03 frame 0/800 (0s)
-SEQ03 frame 120/800 (46s)
-SEQ03 frame 240/800 (82s)
-SEQ03 frame 360/800 (121s)
-SEQ03 frame 480/800 (160s)
-SEQ03 frame 600/800 (186s)
-SEQ03 frame 720/800 (209s)
-SEQ03 DONE frames=800 in 224s -> /app/production/renders/sequences/SEQ03_video.mp4
