@@ -1,7 +1,0 @@
-{
- "model": "rhasspy/piper-voices fa_IR-amir-medium (medium, onnx)",
- "engine": "piper-tts 1.9.0 (executed)",
- "text": "همه‌چیز از اون شب شروع شد...",
- "post": "atempo 0.84 + short reverb tail",
- "license": "voice model: see rhasspy/piper-voices model card (fa_IR amir)"
-}
